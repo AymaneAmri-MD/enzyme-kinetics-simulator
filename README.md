@@ -49,7 +49,7 @@ Double-reciprocal plot: slope = Km/Vmax, y-intercept = 1/Vmax, x-intercept = -1/
 ## Roadmap
 - [x] Michaelis-Menten model and fitting
 - [x] Inhibition models notebook (02)
-- [ ] Curve-fitting comparison notebook (03)
+- [x] Curve-fitting comparison notebook (03)
 - [ ] Real-world example (acetylcholinesterase inhibition)
 - [ ] Deploy Streamlit app online
 
