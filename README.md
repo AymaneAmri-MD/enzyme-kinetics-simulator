@@ -1,7 +1,6 @@
 # Enzyme Kinetics Simulator
 
-Interactive tools to explore **Michaelis-Menten kinetics** and **reversible enzyme inhibition**
-(competitive, non-competitive, uncompetitive, mixed), with non-linear curve fitting and a Streamlit app.
+**Live demo:** [enzyme-kinetics-simulator.streamlit.app](https://enzyme-kinetics-simulator-mb56gpqjh2dzemfi2lmxou.streamlit.app/)
 
 ## Why this project
 Enzyme kinetics is central to biochemistry and pharmacology: Km and Vmax describe how an enzyme works,
