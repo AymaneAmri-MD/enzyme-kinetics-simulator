@@ -9,5 +9,3 @@ dependencies:
   - matplotlib
   - plotly
   - streamlit
-  - pytest
-  - jupyter
