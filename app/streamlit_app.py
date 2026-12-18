@@ -10,11 +10,74 @@ from plotly.subplots import make_subplots
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from src import kinetics as k  # noqa: E402
 
-st.set_page_config(page_title="Enzyme Kinetics Simulator", layout="wide")
-st.title("Enzyme Kinetics Simulator")
+# ---------------------------------------------------------------------------
+# Texts you can edit freely
+# ---------------------------------------------------------------------------
+APP_TITLE = "Enzyme Kinetics Simulator"
+APP_ICON = "🧪"
+SUBTITLE = "Explore Michaelis-Menten kinetics, reversible enzyme inhibition and curve fitting."
+AUTHOR = "Aymane Amri Amine· Clinical Innovation Architect"
+GITHUB_URL = "https://github.com/AymaneAmri-MD/enzyme-kinetics-simulator"
+
+INHIBITION_INFO = {
+    "None": "No inhibitor: the enzyme follows the classic hyperbolic Michaelis-Menten curve.",
+    "Competitive": "The inhibitor competes with the substrate for the active site. "
+                   "Vmax is unchanged, apparent Km increases. Can be overcome with more substrate.",
+    "Non-competitive": "The inhibitor binds the free enzyme and the ES complex equally. "
+                       "Apparent Vmax decreases, Km is unchanged. Cannot be overcome with more substrate.",
+    "Uncompetitive": "The inhibitor binds only the enzyme-substrate complex. "
+                     "Both apparent Vmax and Km decrease (parallel lines on a Lineweaver-Burk plot).",
+    "Mixed": "The inhibitor binds both E and ES with different affinities (Ki and Ki'). "
+             "Apparent Vmax decreases and Km can go up or down.",
+}
+
+
+def apparent_parameters(model, vmax, km, i, ki, kii):
+    """Theoretical apparent Vmax and Km for each inhibition type."""
+    if model == "None":
+        return vmax, km
+    a = 1 + i / ki
+    if model == "Competitive":
+        return vmax, km * a
+    if model == "Non-competitive":
+        return vmax / a, km
+    if model == "Uncompetitive":
+        return vmax / a, km / a
+    ap = 1 + i / kii
+    return vmax / ap, km * a / ap
+
+
+def pct_change(new, old):
+    return f"{(new - old) / old * 100:+.0f}%"
+
+
+# ---------------------------------------------------------------------------
+# Page
+# ---------------------------------------------------------------------------
+st.set_page_config(page_title=APP_TITLE, page_icon=APP_ICON, layout="wide")
+
+st.title(f"{APP_ICON} {APP_TITLE}")
+st.caption(f"{SUBTITLE}  \nBuilt by **{AUTHOR}** · [Source code on GitHub]({GITHUB_URL})")
+
+with st.expander("About this app"):
+    st.markdown(
+        "This tool simulates how an enzyme's reaction rate **v** depends on the "
+        "substrate concentration **[S]**, and how different inhibitors change the curve."
+    )
+    st.latex(r"v = \frac{V_{max}\,[S]}{K_m + [S]}")
+    st.markdown(
+        "- **Vmax**: maximal velocity at saturating substrate.\n"
+        "- **Km**: substrate concentration at which v = Vmax / 2.\n"
+        "- **Lineweaver-Burk plot**: 1/v against 1/[S]; each inhibition type has a "
+        "recognisable pattern (lines meeting on the y-axis, on the x-axis, parallel, or off-axis).\n\n"
+        "Educational tool, not for clinical use."
+    )
 
 tab_sim, tab_fit = st.tabs(["Simulator", "Fit your data"])
 
+# ---------------------------------------------------------------------------
+# Simulator tab
+# ---------------------------------------------------------------------------
 with tab_sim:
     c1, c2 = st.columns([1, 3])
     with c1:
@@ -56,18 +119,43 @@ with tab_sim:
     fig.update_yaxes(title_text="v (µM/min)", row=1, col=1)
     fig.update_xaxes(title_text="1/[S] (1/mM)", row=1, col=2)
     fig.update_yaxes(title_text="1/v (min/µM)", row=1, col=2)
-    with c2:
-        st.plotly_chart(fig, use_container_width=True)
 
+    with c2:
+        st.plotly_chart(fig, width="stretch")
+
+        st.info(INHIBITION_INFO[model])
+        vmax_app, km_app = apparent_parameters(model, vmax, km, i, ki, kii)
+        m1, m2 = st.columns(2)
+        m1.metric(
+            "Apparent Vmax (µM/min)", f"{vmax_app:.1f}",
+            delta=None if model == "None" else pct_change(vmax_app, vmax),
+            delta_color="off",
+        )
+        m2.metric(
+            "Apparent Km (mM)", f"{km_app:.2f}",
+            delta=None if model == "None" else pct_change(km_app, km),
+            delta_color="off",
+        )
+
+# ---------------------------------------------------------------------------
+# Fit tab
+# ---------------------------------------------------------------------------
 with tab_fit:
-    st.write("Upload a CSV with columns `substrate_mM` and `velocity_uM_per_min`.")
+    st.write("Upload a CSV with two columns: substrate concentration (mM) and velocity (µM/min).")
+    example_path = Path(__file__).resolve().parents[1] / "data" / "example_assay.csv"
+    st.download_button(
+        "Download example CSV", example_path.read_bytes(), file_name="example_assay.csv", mime="text/csv"
+    )
     up = st.file_uploader("CSV file", type="csv")
-    df = pd.read_csv(up) if up else pd.read_csv(Path(__file__).resolve().parents[1] / "data" / "example_assay.csv")
-    st.dataframe(df, use_container_width=True)
+    df = pd.read_csv(up) if up else pd.read_csv(example_path)
+    if not up:
+        st.caption("Showing the example dataset. Upload your own file to replace it.")
+    st.dataframe(df, width="stretch")
+
     (vm, kmf), (svm, skm) = k.fit_michaelis_menten(df.iloc[:, 0], df.iloc[:, 1])
     vm_lb, km_lb = k.fit_lineweaver_burk(df.iloc[:, 0], df.iloc[:, 1])
     st.markdown(
-        f"**Non-linear fit:** Vmax = {vm:.1f} ± {svm:.1f}, Km = {kmf:.2f} ± {skm:.2f}  \n"
+        f"**Non-linear fit (recommended):** Vmax = {vm:.1f} ± {svm:.1f}, Km = {kmf:.2f} ± {skm:.2f}  \n"
         f"**Lineweaver-Burk (linear):** Vmax = {vm_lb:.1f}, Km = {km_lb:.2f}"
     )
     sx = np.linspace(0.1, df.iloc[:, 0].max() * 1.1, 300)
@@ -76,4 +164,4 @@ with tab_fit:
     f2.add_trace(go.Scatter(x=sx, y=k.michaelis_menten(sx, vm, kmf), name="Non-linear fit"))
     f2.add_trace(go.Scatter(x=sx, y=k.michaelis_menten(sx, vm_lb, km_lb), name="Lineweaver-Burk fit", line=dict(dash="dash")))
     f2.update_layout(xaxis_title="[S] (mM)", yaxis_title="v (µM/min)")
-    st.plotly_chart(f2, use_container_width=True)
+    st.plotly_chart(f2, width="stretch")
