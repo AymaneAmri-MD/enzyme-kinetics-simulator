@@ -14,10 +14,9 @@ from src import kinetics as k  # noqa: E402
 # Texts you can edit freely
 # ---------------------------------------------------------------------------
 APP_TITLE = "Enzyme Kinetics Simulator"
-
+APP_ICON = "🧪"
 SUBTITLE = "Explore Michaelis-Menten kinetics, reversible enzyme inhibition and curve fitting."
-AUTHOR = "Aymane Amri Amine· Clinical Innovation Architect" 
-
+AUTHOR = "Aymane Amri Amine, MD candidate · Clinical Innovation Architect"
 GITHUB_URL = "https://github.com/AymaneAmri-MD/enzyme-kinetics-simulator"
 
 INHIBITION_INFO = {
