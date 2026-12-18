@@ -1,0 +1,13 @@
+name: enzyme-kinetics
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - plotly
+  - streamlit
+  - pytest
+  - jupyter
