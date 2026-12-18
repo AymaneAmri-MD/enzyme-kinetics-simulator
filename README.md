@@ -36,7 +36,15 @@ streamlit run app/streamlit_app.py
 Notebooks run on Google Colab: `pip install -r requirements.txt` in the first cell.
 
 ## Results
-_Add figures here after running the notebooks (e.g. `figures/michaelis_menten.png`, `figures/inhibition_lb.png`)._
+### Michaelis-Menten curve
+Hyperbolic saturation curve with Km marked (Vmax = 120 µM/min, Km = 8 mM).
+
+![Michaelis-Menten curve](figures/michaelis_menten.png)
+
+### Lineweaver-Burk plot
+Double-reciprocal plot: slope = Km/Vmax, y-intercept = 1/Vmax, x-intercept = -1/Km.
+
+![Lineweaver-Burk plot](figures/lineweaver_burk.png)
 
 ## Roadmap
 - [x] Michaelis-Menten model and fitting
